@@ -1,10 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaTrace — Lagos Water Pollution Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
---bg:#0a0f1a;--surface:#111827;--surface2:#1a2335;--surface3:#1e2d44;
---accent:#00d4aa;--accent2:#0088ff;--danger:#ff4444;--warn:#ffaa00;--ok:#00d4aa;
---text:#e8f0fe;--muted:#8899bb;--border:#1e3050;
---mono:'Space Mono',monospace;--body:'DM Sans',sans-serif;
+  --bg:#0a0f1a;--surface:#111827;--surface2:#1a2335;--surface3:#1e2d44;
+  --accent:#00d4aa;--accent2:#0088ff;--danger:#ff4444;--warn:#ffaa00;--ok:#00d4aa;
+  --text:#e8f0fe;--muted:#8899bb;--border:#1e3050;
+  --mono:'Space Mono',monospace;--body:'DM Sans',sans-serif;
 }
 body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden}
 .app{display:flex;flex-direction:column;min-height:100vh}
@@ -12,10 +19,12 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:0
 .logo{display:flex;align-items:center;gap:9px}
 .logo-icon{width:30px;height:30px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center}
 .logo-icon svg{width:17px;height:17px;fill:none;stroke:#0a0f1a;stroke-width:2.5}
-.logo-text{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:1px;color:var(--text)}
+.logo-text{font-family:var(--mono);font-size:14px;font-weight:700;letter-spacing:1px}
 .logo-text span{color:var(--accent)}
+.header-right{display:flex;align-items:center;gap:10px}
 .live-badge{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--accent);border:1px solid var(--accent);padding:3px 9px;border-radius:20px}
 .live-dot{width:5px;height:5px;background:var(--accent);border-radius:50%;animation:pulse 1.5s infinite}
+.uptime{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--border);padding:3px 9px;border-radius:20px}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
 .tabs{display:flex;gap:2px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto}
 .tab{padding:11px 16px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--body);white-space:nowrap}
@@ -23,6 +32,14 @@ header{background:var(--surface);border-bottom:1px solid var(--border);padding:0
 .tab:hover:not(.active){color:var(--text)}
 main{flex:1;padding:20px;max-width:1160px;margin:0 auto;width:100%}
 .panel{display:none}.panel.active{display:block}
+
+/* LOADING */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;gap:16px}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* STATS */
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
 @media(max-width:680px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;position:relative;overflow:hidden}
@@ -30,6 +47,8 @@ main{flex:1;padding:20px;max-width:1160px;margin:0 auto;width:100%}
 .stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-family:var(--mono)}
 .stat-value{font-family:var(--mono);font-size:26px;font-weight:700}
 .stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* MAP */
 .map-section{display:grid;grid-template-columns:1fr 320px;gap:14px;margin-bottom:20px}
 @media(max-width:860px){.map-section{grid-template-columns:1fr}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
@@ -38,8 +57,10 @@ main{flex:1;padding:20px;max-width:1160px;margin:0 auto;width:100%}
 .map-canvas{background:#0d1b2e;height:300px;position:relative}
 .map-svg{width:100%;height:100%}
 .site-detail{display:none;padding:12px 18px;background:var(--surface2);border-top:1px solid var(--border)}
+
+/* REPORTS LIST */
 .report-list{max-height:300px;overflow-y:auto}
-.r-item{padding:12px 18px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:background .15s}
+.r-item{padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:background .15s}
 .r-item:hover{background:var(--surface2)}
 .r-item:last-child{border-bottom:none}
 .r-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
@@ -50,48 +71,52 @@ main{flex:1;padding:20px;max-width:1160px;margin:0 auto;width:100%}
 .bd{background:#ff444420;color:#ff7777;border:1px solid #ff444440}
 .bw{background:#ffaa0020;color:#ffcc44;border:1px solid #ffaa0040}
 .bo{background:#00d4aa20;color:#00d4aa;border:1px solid #00d4aa40}
+
+/* CHARTS */
 .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
 @media(max-width:600px){.charts-row{grid-template-columns:1fr}}
 .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
 .chart-title{font-size:11px;font-weight:600;font-family:var(--mono);letter-spacing:.5px;margin-bottom:14px;color:var(--muted)}
 .sbar-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-.sbar-name{font-size:11px;color:var(--muted);width:86px;flex-shrink:0;font-family:var(--mono)}
+.sbar-name{font-size:11px;color:var(--muted);width:90px;flex-shrink:0;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbar-wrap{flex:1;height:7px;background:var(--surface3);border-radius:4px;overflow:hidden}
 .sbar-fill{height:100%;border-radius:4px;transition:width 1.2s}
 .sbar-val{font-size:11px;font-family:var(--mono);width:60px;text-align:right;flex-shrink:0}
-/* ALL REPORTS */
-.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+
+/* TIMELINE CHART */
+.timeline-wrap{width:100%;overflow-x:auto}
+.timeline-canvas{display:block}
+
+/* ALL REPORTS TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:20px}
 .table-top{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .search-box{flex:1;min-width:140px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 12px;font-size:12px;font-family:var(--body);outline:none}
 .search-box:focus{border-color:var(--accent)}
 .fsel{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:11px;font-family:var(--mono);outline:none;cursor:pointer}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
+table{width:100%;border-collapse:collapse}
 th{padding:9px 16px;text-align:left;font-size:10px;font-family:var(--mono);color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
-td{padding:11px 16px;font-size:12px;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td{padding:10px 16px;font-size:12px;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 tr:last-child td{border-bottom:none}
 tr:hover td{background:var(--surface2);cursor:pointer}
-/* REMEDIATION PAGE */
+
+/* REMEDIATION */
 .rem-back{display:flex;align-items:center;gap:8px;margin-bottom:20px;cursor:pointer;color:var(--muted);font-size:12px;font-family:var(--mono);transition:color .2s}
 .rem-back:hover{color:var(--accent)}
-.rem-header{margin-bottom:20px}
-.rem-title{font-size:18px;font-weight:700;font-family:var(--mono);margin-bottom:6px}
-.rem-sub{font-size:12px;color:var(--muted);margin-bottom:12px;font-family:var(--mono)}
-.rem-badges{display:flex;gap:8px;flex-wrap:wrap}
 .rem-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
 @media(max-width:620px){.rem-grid{grid-template-columns:1fr}}
 .rem-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
 .rem-card-title{font-size:11px;font-weight:600;font-family:var(--mono);letter-spacing:.5px;color:var(--muted);margin-bottom:12px;text-transform:uppercase}
 .step{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
 .step-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#0a0f1a;font-size:10px;font-weight:700;font-family:var(--mono);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
-.step-text{font-size:12px;line-height:1.5;color:var(--text)}
 .step-num-w{background:var(--warn)}
+.step-text{font-size:12px;line-height:1.5}
 .link-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
 .link-item:last-child{border-bottom:none}
-.link-item a{color:var(--accent2);text-decoration:none;transition:opacity .2s}
-.link-item a:hover{opacity:.7}
-.link-icon{color:var(--muted);font-size:14px}
+.link-item a{color:var(--accent2);text-decoration:none}
+.link-item a:hover{opacity:.75}
+
 /* MONITORING REQUEST */
-.req-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:26px;max-width:640px}
+.req-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:26px;max-width:640px;margin-bottom:24px}
 .req-title{font-family:var(--mono);font-size:15px;font-weight:700;margin-bottom:4px;color:var(--accent)}
 .req-sub{font-size:12px;color:var(--muted);margin-bottom:22px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -109,28 +134,35 @@ tr:hover td{background:var(--surface2);cursor:pointer}
 .sub-btn{margin-top:18px;padding:11px 24px;background:var(--accent);color:#0a0f1a;border:none;border-radius:7px;font-size:12px;font-weight:700;font-family:var(--mono);cursor:pointer;transition:opacity .2s;letter-spacing:.5px}
 .sub-btn:hover{opacity:.85}
 .success-box{display:none;margin-top:14px;padding:12px 16px;background:#00d4aa15;border:1px solid var(--accent);border-radius:7px;color:var(--accent);font-size:12px;font-family:var(--mono)}
-/* monitored area list */
-.area-list{margin-top:24px}
 .area-list-title{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
 .area-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}
 .area-item:last-child{border-bottom:none}
-.area-status{font-size:10px;padding:2px 8px;border-radius:9px;font-family:var(--mono);font-weight:700}
-.as-pending{background:#0088ff18;color:#4da6ff;border:1px solid #0088ff40}
-.as-active{background:#00d4aa18;color:#00d4aa;border:1px solid #00d4aa40}
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+.as-pending{background:#0088ff18;color:#4da6ff;border:1px solid #0088ff40;font-size:10px;padding:2px 8px;border-radius:9px;font-family:var(--mono);font-weight:700}
+.as-active{background:#00d4aa18;color:#00d4aa;border:1px solid #00d4aa40;font-size:10px;padding:2px 8px;border-radius:9px;font-family:var(--mono);font-weight:700}
 
+/* HISTORY TAB */
+.history-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.hist-btn{padding:7px 14px;border-radius:7px;font-size:11px;font-family:var(--mono);border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;transition:all .2s}
+.hist-btn.on{background:#00d4aa18;border-color:var(--accent);color:var(--accent)}
+.hist-site-sel{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 12px;font-size:11px;font-family:var(--mono);outline:none;cursor:pointer}
+</style>
+</head>
+<body>
 <div class="app">
 <header>
   <div class="logo">
     <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8 8 5 12 5 15a7 7 0 0014 0c0-3-3-7-7-13z"/></svg></div>
     <span class="logo-text">AQUA<span>TRACE</span></span>
   </div>
-  <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+  <div class="header-right">
+    <span class="uptime" id="uptime-badge">Loading...</span>
+    <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+  </div>
 </header>
 
 <nav class="tabs" role="tablist">
   <button class="tab active" onclick="showTab('dashboard',this)">Dashboard</button>
+  <button class="tab" onclick="showTab('history',this)">Readings History</button>
   <button class="tab" onclick="showTab('reports',this)">All Reports</button>
   <button class="tab" onclick="showTab('monitor',this)">Request Monitoring</button>
 </nav>
@@ -139,64 +171,87 @@ tr:hover td{background:var(--surface2);cursor:pointer}
 
 <!-- DASHBOARD -->
 <div class="panel active" id="panel-dashboard">
-  <div class="stats-grid">
-    <div class="stat-card" style="--cc:#00d4aa"><div class="stat-label">Safe Sites</div><div class="stat-value" style="color:var(--ok)" id="s-ok">5</div><div class="stat-sub">All parameters normal</div></div>
-    <div class="stat-card" style="--cc:#ffaa00"><div class="stat-label">Warning Sites</div><div class="stat-value" style="color:var(--warn)" id="s-warn">7</div><div class="stat-sub">Above safe threshold</div></div>
-    <div class="stat-card" style="--cc:#ff4444"><div class="stat-label">Critical Sites</div><div class="stat-value" style="color:var(--danger)" id="s-crit">4</div><div class="stat-sub">Immediate action needed</div></div>
-    <div class="stat-card" style="--cc:#0088ff"><div class="stat-label">Sites Monitored</div><div class="stat-value" id="s-total">18</div><div class="stat-sub">Across 6 zones</div></div>
-  </div>
-  <div class="map-section">
-    <div class="card">
-      <div class="card-hdr"><span class="card-title">// POLLUTION MAP — LAGOS</span><span style="font-size:10px;color:var(--muted);font-family:var(--mono)">click a marker</span></div>
-      <div class="map-canvas">
-        <svg class="map-svg" viewBox="0 0 600 300" id="map-svg">
-          <defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1e3050" stroke-width=".5"/></pattern></defs>
-          <rect width="600" height="300" fill="#0d1b2e"/><rect width="600" height="300" fill="url(#grid)"/>
-          <ellipse cx="75" cy="195" rx="58" ry="22" fill="#0a2a4a" opacity=".8"/>
-          <text x="75" y="199" text-anchor="middle" fill="#1a4a7a" font-size="8" font-family="Space Mono">BIGHT OF BENIN</text>
-          <path d="M195 155 Q275 115 345 145 Q415 175 475 138" stroke="#0a2a4a" stroke-width="18" fill="none" opacity=".9"/>
-          <text x="335" y="133" fill="#1a4a7a" font-size="8" font-family="Space Mono">LAGOS LAGOON</text>
-          <line x1="0" y1="175" x2="600" y2="175" stroke="#1a2a3a" stroke-width="2"/>
-          <line x1="298" y1="0" x2="298" y2="300" stroke="#1a2a3a" stroke-width="2"/>
-          <line x1="0" y1="96" x2="600" y2="96" stroke="#1a2a3a" stroke-width="1" stroke-dasharray="4,4"/>
-          <!-- OK -->
-          <g style="cursor:pointer" onclick="selectSite(0)"><circle cx="518" cy="195" r="8" fill="#00d4aa22" stroke="#00d4aa" stroke-width="1.5"/><circle cx="518" cy="195" r="4" fill="#00d4aa"/></g>
-          <g style="cursor:pointer" onclick="selectSite(1)"><circle cx="558" cy="127" r="8" fill="#00d4aa22" stroke="#00d4aa" stroke-width="1.5"/><circle cx="558" cy="127" r="4" fill="#00d4aa"/></g>
-          <!-- WARNING -->
-          <g style="cursor:pointer" onclick="selectSite(2)"><circle cx="478" cy="90" r="10" fill="#ffaa0030" stroke="#ffaa00" stroke-width="1.5"/><circle cx="478" cy="90" r="5" fill="#ffaa00"/></g>
-          <g style="cursor:pointer" onclick="selectSite(3)"><circle cx="348" cy="76" r="10" fill="#ffaa0030" stroke="#ffaa00" stroke-width="1.5"/><circle cx="348" cy="76" r="5" fill="#ffaa00"/></g>
-          <g style="cursor:pointer" onclick="selectSite(4)"><circle cx="198" cy="126" r="10" fill="#ffaa0030" stroke="#ffaa00" stroke-width="1.5"/><circle cx="198" cy="126" r="5" fill="#ffaa00"/></g>
-          <!-- CRITICAL -->
-          <g style="cursor:pointer" onclick="selectSite(5)"><circle cx="158" cy="190" r="13" fill="#ff444430" stroke="#ff4444" stroke-width="1.5"/><circle cx="158" cy="190" r="6" fill="#ff4444"/><circle cx="158" cy="190" r="13" fill="none" stroke="#ff4444" stroke-width="1" opacity=".4"><animate attributeName="r" values="13;21;13" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;0;.4" dur="2s" repeatCount="indefinite"/></circle></g>
-          <g style="cursor:pointer" onclick="selectSite(6)"><circle cx="418" cy="150" r="13" fill="#ff444430" stroke="#ff4444" stroke-width="1.5"/><circle cx="418" cy="150" r="6" fill="#ff4444"/><circle cx="418" cy="150" r="13" fill="none" stroke="#ff4444" stroke-width="1" opacity=".4"><animate attributeName="r" values="13;21;13" dur="2.3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;0;.4" dur="2.3s" repeatCount="indefinite"/></circle></g>
-          <g style="cursor:pointer" onclick="selectSite(7)"><circle cx="248" cy="235" r="13" fill="#ff444430" stroke="#ff4444" stroke-width="1.5"/><circle cx="248" cy="235" r="6" fill="#ff4444"/></g>
-          <g style="cursor:pointer" onclick="selectSite(8)"><circle cx="308" cy="170" r="13" fill="#ff444430" stroke="#ff4444" stroke-width="1.5"/><circle cx="308" cy="170" r="6" fill="#ff4444"/></g>
-          <!-- Legend -->
-          <rect x="8" y="8" width="130" height="74" rx="5" fill="#111827" opacity=".95" stroke="#1e3050"/>
-          <text x="17" y="24" fill="#8899bb" font-size="8" font-family="Space Mono">LEVEL</text>
-          <circle cx="21" cy="38" r="4" fill="#00d4aa"/><text x="30" y="42" fill="#e8f0fe" font-size="9" font-family="Space Mono">SAFE</text>
-          <circle cx="21" cy="52" r="4" fill="#ffaa00"/><text x="30" y="56" fill="#e8f0fe" font-size="9" font-family="Space Mono">WARNING</text>
-          <circle cx="21" cy="66" r="4" fill="#ff4444"/><text x="30" y="70" fill="#e8f0fe" font-size="9" font-family="Space Mono">CRITICAL</text>
-        </svg>
-      </div>
-      <div class="site-detail" id="site-detail">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
-          <span id="sd-name" style="font-size:13px;font-weight:600;font-family:var(--mono)"></span>
-          <span id="sd-badge" class="badge"></span>
+  <div id="dash-loading" class="loading"><div class="spinner"></div><div class="loading-text">Fetching live sensor data...</div></div>
+  <div id="dash-content" style="display:none">
+    <div class="stats-grid">
+      <div class="stat-card" style="--cc:#00d4aa"><div class="stat-label">Safe Sites</div><div class="stat-value" style="color:var(--ok)" id="s-ok">—</div><div class="stat-sub">All parameters normal</div></div>
+      <div class="stat-card" style="--cc:#ffaa00"><div class="stat-label">Warning Sites</div><div class="stat-value" style="color:var(--warn)" id="s-warn">—</div><div class="stat-sub">Above safe threshold</div></div>
+      <div class="stat-card" style="--cc:#ff4444"><div class="stat-label">Critical Sites</div><div class="stat-value" style="color:var(--danger)" id="s-crit">—</div><div class="stat-sub">Immediate action needed</div></div>
+      <div class="stat-card" style="--cc:#0088ff"><div class="stat-label">Total Readings</div><div class="stat-value" id="s-total">—</div><div class="stat-sub" id="s-date-range">Since May 2026</div></div>
+    </div>
+    <div class="map-section">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">// POLLUTION MAP — LAGOS</span><span id="last-updated" style="font-size:10px;color:var(--muted);font-family:var(--mono)"></span></div>
+        <div class="map-canvas">
+          <svg class="map-svg" viewBox="0 0 600 300">
+            <defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1e3050" stroke-width=".5"/></pattern></defs>
+            <rect width="600" height="300" fill="#0d1b2e"/><rect width="600" height="300" fill="url(#grid)"/>
+            <ellipse cx="75" cy="195" rx="58" ry="22" fill="#0a2a4a" opacity=".8"/>
+            <text x="75" y="199" text-anchor="middle" fill="#1a4a7a" font-size="8" font-family="Space Mono">BIGHT OF BENIN</text>
+            <path d="M195 155 Q275 115 345 145 Q415 175 475 138" stroke="#0a2a4a" stroke-width="18" fill="none" opacity=".9"/>
+            <text x="335" y="133" fill="#1a4a7a" font-size="8" font-family="Space Mono">LAGOS LAGOON</text>
+            <line x1="0" y1="175" x2="600" y2="175" stroke="#1a2a3a" stroke-width="2"/>
+            <line x1="298" y1="0" x2="298" y2="300" stroke="#1a2a3a" stroke-width="2"/>
+            <line x1="0" y1="96" x2="600" y2="96" stroke="#1a2a3a" stroke-width="1" stroke-dasharray="4,4"/>
+            <g id="map-markers"></g>
+            <rect x="8" y="8" width="130" height="74" rx="5" fill="#111827" opacity=".95" stroke="#1e3050"/>
+            <text x="17" y="24" fill="#8899bb" font-size="8" font-family="Space Mono">LEVEL</text>
+            <circle cx="21" cy="38" r="4" fill="#00d4aa"/><text x="30" y="42" fill="#e8f0fe" font-size="9" font-family="Space Mono">SAFE</text>
+            <circle cx="21" cy="52" r="4" fill="#ffaa00"/><text x="30" y="56" fill="#e8f0fe" font-size="9" font-family="Space Mono">WARNING</text>
+            <circle cx="21" cy="66" r="4" fill="#ff4444"/><text x="30" y="70" fill="#e8f0fe" font-size="9" font-family="Space Mono">CRITICAL</text>
+          </svg>
         </div>
-        <div id="sd-type" style="font-size:11px;color:var(--muted);margin-bottom:4px"></div>
-        <div id="sd-readings" style="font-size:11px;font-family:var(--mono);color:var(--accent);margin-bottom:8px"></div>
-        <button id="sd-rem-btn" style="display:none;padding:6px 14px;background:var(--surface3);border:1px solid var(--border);color:var(--accent);border-radius:6px;font-size:11px;font-family:var(--mono);cursor:pointer" onclick="openRemediation(currentSite)">View remediation guide →</button>
+        <div class="site-detail" id="site-detail">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <span id="sd-name" style="font-size:13px;font-weight:600;font-family:var(--mono)"></span>
+            <span id="sd-badge" class="badge"></span>
+          </div>
+          <div id="sd-readings" style="font-size:11px;font-family:var(--mono);color:var(--accent);margin-bottom:8px"></div>
+          <button id="sd-rem-btn" style="display:none;padding:6px 14px;background:var(--surface3);border:1px solid var(--border);color:var(--accent);border-radius:6px;font-size:11px;font-family:var(--mono);cursor:pointer" onclick="openRemediation(currentSite)">View remediation guide →</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">// LATEST ALERTS</span><span style="font-size:10px;color:var(--accent);font-family:var(--mono);cursor:pointer" onclick="showTab('reports',document.querySelectorAll('.tab')[2])">all →</span></div>
+        <div class="report-list" id="recent-list"></div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-hdr"><span class="card-title">// RECENT ALERTS</span><span style="font-size:10px;color:var(--accent);cursor:pointer;font-family:var(--mono)" onclick="showTab('reports',document.querySelectorAll('.tab')[1])">all →</span></div>
-      <div class="report-list" id="recent-list"></div>
+    <div class="charts-row">
+      <div class="chart-card"><div class="chart-title">// LATEST SENSOR READINGS</div><div id="sensor-bars"></div></div>
+      <div class="chart-card"><div class="chart-title">// TODAY'S SEVERITY BREAKDOWN</div><div style="position:relative;height:170px"><canvas id="donut" width="190" height="170" style="position:absolute;left:0;top:0"></canvas><div id="donut-leg" style="position:absolute;right:0;top:8px;font-size:11px;font-family:var(--mono)"></div></div></div>
     </div>
   </div>
-  <div class="charts-row">
-    <div class="chart-card"><div class="chart-title">// SENSOR READINGS</div><div id="sensor-bars"></div></div>
-    <div class="chart-card"><div class="chart-title">// CONTAMINATION TYPES</div><div style="position:relative;height:170px"><canvas id="donut" width="190" height="170" style="position:absolute;left:0;top:0"></canvas><div id="donut-leg" style="position:absolute;right:0;top:8px;font-size:11px;font-family:var(--mono)"></div></div></div>
+</div>
+
+<!-- HISTORY -->
+<div class="panel" id="panel-history">
+  <div id="hist-loading" class="loading"><div class="spinner"></div><div class="loading-text">Loading historical data...</div></div>
+  <div id="hist-content" style="display:none">
+    <div class="card" style="margin-bottom:16px;padding:18px">
+      <div class="chart-title" style="margin-bottom:12px">// pH TREND — SELECT SITE</div>
+      <div class="history-controls">
+        <select class="hist-site-sel" id="hist-site-sel" onchange="renderHistoryChart()">
+        </select>
+        <select class="hist-site-sel" id="hist-metric-sel" onchange="renderHistoryChart()">
+          <option value="ph">pH Level</option>
+          <option value="turbidity">Turbidity (NTU)</option>
+          <option value="lead">Lead (mg/L)</option>
+          <option value="cadmium">Cadmium (mg/L)</option>
+        </select>
+        <button class="hist-btn on" onclick="setRange(30,this)">30 days</button>
+        <button class="hist-btn" onclick="setRange(60,this)">60 days</button>
+        <button class="hist-btn" onclick="setRange(0,this)">All time</button>
+      </div>
+      <div class="timeline-wrap"><canvas id="hist-canvas" class="timeline-canvas" height="200"></canvas></div>
+    </div>
+    <div class="table-wrap">
+      <div class="card-hdr"><span class="card-title">// FULL READINGS LOG</span><span id="hist-count" style="font-size:10px;color:var(--muted);font-family:var(--mono)"></span></div>
+      <div style="overflow-x:auto;max-height:400px;overflow-y:auto">
+        <table>
+          <thead><tr><th>Date</th><th>Site</th><th>pH</th><th>Turbidity</th><th>Lead mg/L</th><th>Cadmium mg/L</th><th>Severity</th></tr></thead>
+          <tbody id="hist-tbody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -204,7 +259,7 @@ tr:hover td{background:var(--surface2);cursor:pointer}
 <div class="panel" id="panel-reports">
   <div class="table-wrap">
     <div class="table-top">
-      <input class="search-box" placeholder="Search location, type..." id="search-input" oninput="filterTable()">
+      <input class="search-box" placeholder="Search site, type..." id="search-input" oninput="filterTable()">
       <select class="fsel" id="filter-sev" onchange="filterTable()">
         <option value="">All levels</option>
         <option value="OK">Safe</option>
@@ -214,35 +269,34 @@ tr:hover td{background:var(--surface2);cursor:pointer}
     </div>
     <div style="overflow-x:auto">
       <table>
-        <colgroup><col style="width:88px"><col style="width:170px"><col style="width:180px"><col style="width:80px"><col style="width:170px"><col style="width:80px"></colgroup>
-        <thead><tr><th>Date</th><th>Location</th><th>Type</th><th>Level</th><th>Readings</th><th>Action</th></tr></thead>
+        <thead><tr><th>Date</th><th>Site</th><th>pH</th><th>Turbidity</th><th>Lead mg/L</th><th>Level</th><th>Action</th></tr></thead>
         <tbody id="reports-tbody"></tbody>
       </table>
     </div>
   </div>
 </div>
 
-<!-- REMEDIATION PAGE (hidden by default) -->
+<!-- REMEDIATION -->
 <div class="panel" id="panel-remediation">
-  <div class="rem-back" onclick="closeRemediation()"><i class="ti ti-arrow-left" style="font-size:14px"></i> Back to reports</div>
-  <div class="rem-header">
-    <div class="rem-title" id="rem-title"></div>
-    <div class="rem-sub" id="rem-sub"></div>
-    <div class="rem-badges" id="rem-badges"></div>
+  <div class="rem-back" onclick="closeRemediation()">← Back to reports</div>
+  <div style="margin-bottom:20px">
+    <div style="font-size:18px;font-weight:700;font-family:var(--mono);margin-bottom:6px" id="rem-title"></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;font-family:var(--mono)" id="rem-sub"></div>
+    <div id="rem-badges"></div>
   </div>
   <div class="rem-grid" id="rem-grid"></div>
-  <div class="card" style="padding:18px"><div class="rem-card-title" style="margin-bottom:12px;font-size:11px;font-weight:600;font-family:var(--mono);letter-spacing:.5px;color:var(--muted)">USEFUL RESOURCES & EXTERNAL LINKS</div><div id="rem-links"></div></div>
+  <div class="card" style="padding:18px"><div class="rem-card-title" style="margin-bottom:12px;font-size:11px;font-weight:600;font-family:var(--mono);letter-spacing:.5px;color:var(--muted)">RESOURCES & EXTERNAL LINKS</div><div id="rem-links"></div></div>
 </div>
 
 <!-- MONITORING REQUEST -->
 <div class="panel" id="panel-monitor">
   <div class="req-card">
     <div class="req-title">// REQUEST WATER MONITORING</div>
-    <div class="req-sub">Do you suspect water contamination near you? Submit a monitoring request and our team will dispatch sensors and assessment tools to your location.</div>
+    <div class="req-sub">Suspect contamination near you? Submit a request and our team will deploy sensors to your water source.</div>
     <div class="fgrid">
       <div class="field"><label>Your Name</label><input type="text" id="rq-name" placeholder="Full name"></div>
       <div class="field"><label>Phone / WhatsApp</label><input type="text" id="rq-phone" placeholder="+234 ..."></div>
-      <div class="field"><label>Location / Address</label><input type="text" id="rq-loc" placeholder="Area, street or landmark"></div>
+      <div class="field"><label>Location / Water Source</label><input type="text" id="rq-loc" placeholder="Canal, stream, well name..."></div>
       <div class="field"><label>LGA / Zone</label><input type="text" id="rq-lga" placeholder="e.g. Apapa, Ikeja, Surulere"></div>
       <div class="field full"><label>Suspected contaminants</label>
         <div class="chk-group" id="contam-chks">
@@ -256,338 +310,433 @@ tr:hover td{background:var(--surface2);cursor:pointer}
         </div>
       </div>
       <div class="field full"><label>Urgency</label>
-        <select id="rq-urgency"><option value="">Select urgency...</option><option>High — visible health risk, sick residents</option><option>Medium — strong signs of contamination</option><option>Low — precautionary monitoring</option></select>
+        <select id="rq-urgency"><option value="">Select urgency...</option><option>High — visible health risk</option><option>Medium — strong signs of contamination</option><option>Low — precautionary monitoring</option></select>
       </div>
-      <div class="field full"><label>Additional observations</label><textarea id="rq-notes" placeholder="Describe what you've seen, smelled or heard. Include any health symptoms in the community if known..."></textarea></div>
+      <div class="field full"><label>Additional observations</label><textarea id="rq-notes" placeholder="Describe what you have seen, smelled or observed..."></textarea></div>
     </div>
     <button class="sub-btn" onclick="submitRequest()">SUBMIT MONITORING REQUEST →</button>
-    <div class="success-box" id="req-success">✓ Request received — your area has been added to the monitoring queue. You'll be contacted within 48 hours to confirm the site visit.</div>
+    <div class="success-box" id="req-success">✓ Request received — your area has been added to the monitoring queue. You will be contacted within 48 hours.</div>
   </div>
-
-  <div class="area-list">
-    <div class="area-list-title">// Monitored & queued areas</div>
-    <div id="area-list-items"></div>
-  </div>
+  <div class="area-list-title">// Monitored & Queued Areas</div>
+  <div id="area-list-items"></div>
 </div>
 
 </main>
 </div>
 
 <script>
-const SITES = [
-  {name:'Lekki Lagoon North',type:'Routine check',sev:'OK',readings:'pH 7.1 · All params normal',reporter:'AquaTrace Monitor'},
-  {name:'Ikorodu Shore',type:'Turbidity check',sev:'OK',readings:'pH 7.3 · Turbidity 18NTU',reporter:'D. Fashola'},
-  {name:'Gbagada Lagoon',type:'Nitrate, turbidity',sev:'WARNING',readings:'pH 6.1 · Turbidity 85NTU · Nitrates ↑',reporter:'B. Adeyemi'},
-  {name:'Ikeja Canal',type:'Chemical residues',sev:'WARNING',readings:'COD moderate · Phosphates ↑',reporter:'Anonymous'},
-  {name:'Oshodi Stream',type:'Microplastics',sev:'WARNING',readings:'Microplastics detected · pH 6.5',reporter:'Clean Lagos Youth'},
-  {name:'Apapa Port Waterway',type:'Heavy metals',sev:'CRITICAL',readings:'pH 5.2 · Lead 0.08mg/L · Mercury trace',reporter:'A. Okonkwo'},
-  {name:'Olodi Canal',type:'Industrial effluent',sev:'CRITICAL',readings:'pH 4.8 · Chromium detected · COD HIGH',reporter:'EcoWatch Lagos'},
-  {name:'Ajegunle Creek',type:'Toxic runoff',sev:'CRITICAL',readings:'Turbidity 320NTU · Cadmium detected',reporter:'Anonymous'},
-  {name:'Isale-Eko Drain',type:'Heavy metals, sewage',sev:'CRITICAL',readings:'pH 4.1 · Lead 0.12mg/L · Coliform HIGH',reporter:'YouthEnviro NG'},
-];
+const TSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSwXtwe7ngWDGSirSOXgxFCq0YRYti_yYW-3F4X8pQT62cXf6ZuNzRccX5RADJqW4I1MSbwmiNblUwG/pub?gid=0&single=true&output=tsv";
 
-const DATES = ['2026-05-28','2026-05-27','2026-05-27','2026-05-26','2026-05-25','2026-05-24','2026-05-23','2026-05-22','2026-05-21'];
-
-const REM_DATA = {
-  5:{
-    title:'Apapa Port Waterway',
-    contams:'Lead · Mercury · Low pH',
-    immediate:[
-      'Restrict all community access immediately — post visible warning signs at entry points.',
-      'Report to Lagos State Environmental Protection Agency (LASEPA): 0700-LASEPA-0 and NESREA.',
-      'Distribute safe bottled water to households drawing from this source.',
-      'Collect water samples in clean glass containers for certified lab analysis.',
-    ],
-    remediation:[
-      'Lime dosing: add hydrated lime (Ca(OH)₂) to raise pH to 7.0–8.5 — this precipitates lead and mercury as insoluble hydroxides.',
-      'Coagulation-flocculation: add alum or ferric sulphate, stir slowly, let solids settle and remove sludge.',
-      'Ion exchange filters (zeolite or resin columns) are highly effective for removing dissolved lead and mercury.',
-      'Phytoremediation long-term: plant water hyacinth or vetiver grass along banks to absorb residual heavy metals.',
-    ],
-    links:[
-      {label:'WHO guidelines for lead in drinking water',url:'https://www.who.int/publications/i/item/9789240045064'},
-      {label:'NESREA Nigeria — report pollution',url:'https://nesrea.gov.ng/report-pollution/'},
-      {label:'Lead & mercury remediation techniques (UNEP)',url:'https://www.unep.org/resources/report/mercury-pollution'},
-      {label:'Phytoremediation for heavy metals (US EPA)',url:'https://www.epa.gov/sites/default/files/2015-04/documents/phytoremediation_factsheet.pdf'},
-    ]
-  },
-  6:{
-    title:'Olodi Canal',
-    contams:'Chromium · High COD · Low pH',
-    immediate:[
-      'Notify LASEPA and identify the industrial source upstream — issue a cease-and-desist.',
-      'Do not allow any domestic water use, fishing or washing from this canal.',
-      'Neutralise acidity with agricultural lime or soda ash (sodium carbonate) along the banks.',
-      'Document the discharge point with photos and GPS for legal action.',
-    ],
-    remediation:[
-      'Chemical reduction: add sodium metabisulphite or ferrous sulphate to convert toxic Cr(VI) to less harmful Cr(III), then precipitate with lime at pH 8–9.',
-      'Constructed wetland: build a shallow reed-bed system with cattails and bulrushes to biodegrade organic load (COD) and bind chromium.',
-      'Activated carbon barriers: place granular activated carbon bags at the canal outflow to adsorb dissolved organics and residual chromium.',
-      'Electrocoagulation (scalable): pass DC current through the water to destabilise and settle heavy metal particles — low energy, no chemicals.',
-    ],
-    links:[
-      {label:'Chromium in water — WHO fact sheet',url:'https://www.who.int/docs/default-source/wash-documents/wash-chemicals/chromium-background-jan17.pdf'},
-      {label:'Industrial effluent treatment guide (UNIDO)',url:'https://www.unido.org/resources/publications/sector-specific-publications'},
-      {label:'Constructed wetlands for wastewater (EPA)',url:'https://www.epa.gov/wetlands/constructed-wetlands'},
-      {label:'LASEPA — Lagos environmental agency',url:'https://lasepa.gov.ng'},
-    ]
-  },
-  7:{
-    title:'Ajegunle Creek',
-    contams:'Cadmium · Very high turbidity',
-    immediate:[
-      'Barricade access and display bilingual (English/Yoruba) hazard signs immediately.',
-      'Alert Ajegunle community health clinics about possible cadmium exposure symptoms: nausea, bone pain, kidney damage.',
-      'Collect turbidity and cadmium samples for lab verification — use pre-labelled EPA-standard bottles.',
-    ],
-    remediation:[
-      'Sedimentation basin: divert flow into a temporary earthen basin — allow 48–72 hrs for heavy particles to settle and reduce turbidity.',
-      'Lime precipitation: raise pH to 11.5 to precipitate cadmium hydroxide — then filter and safely dispose of sludge as hazardous waste.',
-      'Slow sand filtration: build a layered sand/gravel filter 1–1.5m deep to mechanically remove turbidity and adsorb cadmium.',
-      'Biochar amendment: add wood-derived biochar to creek-bed sediment to immobilise cadmium and reduce bioavailability to aquatic life.',
-    ],
-    links:[
-      {label:'Cadmium in drinking water (WHO)',url:'https://www.who.int/docs/default-source/wash-documents/wash-chemicals/cadmium.pdf'},
-      {label:'Turbidity and water safety — CDC',url:'https://www.cdc.gov/healthywater/drinking/public/turbidity.html'},
-      {label:'Biochar for water treatment (Biochar Journal)',url:'https://www.biochar-journal.org/en/ct/39'},
-      {label:'NESREA Nigeria pollution reporting',url:'https://nesrea.gov.ng'},
-    ]
-  },
-  8:{
-    title:'Isale-Eko Drain',
-    contams:'Lead · Faecal coliform · pH 4.1',
-    immediate:[
-      'Issue an immediate public health notice through community leaders and WhatsApp groups — do not drink, cook with or bathe in this water.',
-      'Contact Lagos State Ministry of Health to test residents near the drain for lead poisoning, especially children.',
-      'Add 50g/m³ of calcium hypochlorite (chlorine) to disinfect and kill coliforms — retest after 24 hours.',
-      'Report sewage ingress point to Lagos Water Corporation.',
-    ],
-    remediation:[
-      'Lime neutralisation: add slaked lime to raise pH from 4.1 toward the safe range of 6.5–8.5, precipitating lead simultaneously.',
-      'Chlorination and filtration: continuous low-dose chlorination station at the drain outflow to control faecal bacteria and pathogens.',
-      'Bioremediation with Biopiles: introduce lead-tolerant bacteria (Bacillus subtilis strains) with organic amendments to bind and immobilise lead in sediment.',
-      'Sewer lining or plug: locate and seal the sewage breach with cement-mortar or CIPP (cured-in-place pipe) lining.',
-    ],
-    links:[
-      {label:'Lead exposure and children — UNICEF report',url:'https://www.unicef.org/reports/toxic-truth'},
-      {label:'Faecal coliform standards (WHO)',url:'https://www.who.int/publications/i/item/9789241549950'},
-      {label:'Low-cost water treatment for communities (CAWST)',url:'https://www.cawst.org/resources/publications'},
-      {label:'Lagos Water Corporation',url:'https://www.lagoswater.org'},
-    ]
-  },
-  2:{
-    title:'Gbagada Lagoon',
-    contams:'Elevated nitrates · Turbidity 85NTU',
-    immediate:[
-      'Advise residents not to use this water for drinking or cooking until nitrates are below 50mg/L (WHO limit).',
-      'Identify upstream agricultural or sewage inputs contributing to nitrate loading.',
-    ],
-    remediation:[
-      'Riparian buffer zone: plant a 10–20m grass and shrub buffer along the lagoon edge to intercept nitrate runoff before it enters the water.',
-      'Constructed wetland cells: route inflow through gravel-reed wetland cells — denitrifying bacteria convert nitrates to harmless nitrogen gas.',
-      'Ion exchange (nitrate-selective resins): install at community water points to reduce nitrates at point of use.',
-    ],
-    links:[
-      {label:'Nitrates in water — WHO',url:'https://www.who.int/docs/default-source/wash-documents/wash-chemicals/nitratesfactsheet.pdf'},
-      {label:'Riparian buffer planting guide',url:'https://www.nrcs.usda.gov/conservation-basics/conservation-by-state/riparian-areas'},
-    ]
-  },
-  3:{
-    title:'Ikeja Canal',
-    contams:'Elevated COD · Phosphates',
-    immediate:[
-      'Identify and notify industries discharging into this canal — COD levels suggest organic industrial waste.',
-      'Avoid fishing or any food-chain activities in this waterbody until levels normalise.',
-    ],
-    remediation:[
-      'Enhanced primary treatment: add ferric chloride or alum to precipitate phosphates as insoluble ferric phosphate or aluminium phosphate — remove sludge.',
-      'Aerobic biofilm reactors: install low-cost aerated gravel beds that grow biofilms to biologically oxidise COD within 3–5 days.',
-      'Algae bioremediation: cultivate Chlorella or Spirulina in surface raceways — they consume phosphates and produce harvestable biomass.',
-    ],
-    links:[
-      {label:'Phosphorus removal in wastewater (EPA)',url:'https://www.epa.gov/nutrient-policy-data/phosphorus-control'},
-      {label:'Industrial wastewater standards Nigeria (NESREA)',url:'https://nesrea.gov.ng/regulations/'},
-    ]
-  },
-  4:{
-    title:'Oshodi Stream',
-    contams:'Microplastics · pH 6.5',
-    immediate:[
-      'Organise a community cleanup to remove visible plastic waste from the stream banks to reduce ongoing microplastic generation.',
-      'Communicate to residents to avoid using this stream water for any domestic purpose.',
-    ],
-    remediation:[
-      'Coarse screen + fine mesh filters: install sequential 5mm, 1mm and 100μm stainless mesh screens at the stream outlet to capture macro- and micro-plastics.',
-      'Magnetic extraction: if magnetic microplastics are present (from tyre dust), use low-cost neodymium magnets on floating booms.',
-      'Bioremediation R&D: introduce Ideonella sakaiensis bacterial consortium — documented to degrade PET microplastics over 30–60 days in warm climates.',
-      'Upstream source control: audit and close illegal dumpsites feeding the stream — the most cost-effective long-term solution.',
-    ],
-    links:[
-      {label:'Microplastics in freshwater (UNEP)',url:'https://www.unep.org/resources/report/plastic-planet-how-tiny-plastic-particles-are-polluting-our-soil'},
-      {label:'Plastic-degrading microbes — Nature journal',url:'https://www.nature.com/articles/nature17427'},
-      {label:'Community plastic clean-up toolkit (WWF)',url:'https://www.worldwildlife.org/pages/no-plastic-in-nature'},
-    ]
-  },
+const SITE_COORDS = {
+  "Lekki Lagoon North":  {cx:518,cy:195}, "Ikorodu Shore":       {cx:558,cy:127},
+  "Gbagada Lagoon":      {cx:478,cy:90},  "Ikeja Canal":         {cx:348,cy:76},
+  "Oshodi Stream":       {cx:198,cy:126}, "Apapa Port Waterway": {cx:158,cy:190},
+  "Olodi Canal":         {cx:418,cy:150}, "Ajegunle Creek":      {cx:248,cy:235},
+  "Isale-Eko Drain":     {cx:308,cy:170},
 };
 
-let currentSite = null;
-let prevTab = 'reports';
+const REM_DATA = {
+  "Apapa Port Waterway":{contams:"Lead · Mercury · Low pH",immediate:["Restrict all community access — post warning signs immediately.","Report to LASEPA (0700-LASEPA-0) and NESREA at once.","Distribute safe bottled water to households using this source.","Collect water samples in clean glass containers for certified lab analysis."],remediation:["Lime dosing: add hydrated lime Ca(OH)₂ to raise pH to 7.0–8.5, precipitating lead and mercury as insoluble hydroxides.","Coagulation-flocculation: add alum or ferric sulphate, stir slowly, allow solids to settle and remove sludge.","Ion exchange filters (zeolite or resin columns) highly effective for removing dissolved lead and mercury.","Phytoremediation: plant water hyacinth or vetiver grass along banks to absorb residual heavy metals long-term."],links:[{l:"WHO guidelines for lead in drinking water",u:"https://www.who.int/publications/i/item/9789240045064"},{l:"NESREA Nigeria — report pollution",u:"https://nesrea.gov.ng"},{l:"Phytoremediation for heavy metals (US EPA)",u:"https://www.epa.gov/sites/default/files/2015-04/documents/phytoremediation_factsheet.pdf"}]},
+  "Olodi Canal":{contams:"Chromium · High COD · Low pH",immediate:["Notify LASEPA and identify the industrial discharge source upstream.","Do not allow domestic water use, fishing or washing from this canal.","Neutralise acidity with agricultural lime or soda ash along the banks.","Document discharge point with photos and GPS coordinates for legal action."],remediation:["Chemical reduction: add sodium metabisulphite to convert toxic Cr(VI) to less harmful Cr(III), then precipitate with lime at pH 8–9.","Constructed wetland: build a shallow reed-bed with cattails and bulrushes to biodegrade organic load and bind chromium.","Activated carbon barriers: place granular activated carbon bags at the canal outflow to adsorb dissolved organics and chromium.","Electrocoagulation: pass low-voltage DC current through the water to destabilise and settle heavy metal particles."],links:[{l:"Chromium in water — WHO fact sheet",u:"https://www.who.int/docs/default-source/wash-documents/wash-chemicals/chromium-background-jan17.pdf"},{l:"Constructed wetlands for wastewater (EPA)",u:"https://www.epa.gov/wetlands/constructed-wetlands"},{l:"LASEPA Lagos environmental agency",u:"https://lasepa.gov.ng"}]},
+  "Ajegunle Creek":{contams:"Cadmium · Very high turbidity",immediate:["Barricade access and display bilingual English/Yoruba hazard signs.","Alert community health clinics about cadmium exposure symptoms: nausea, bone pain, kidney damage.","Collect turbidity and cadmium samples for laboratory verification."],remediation:["Sedimentation basin: divert flow into a temporary earthen basin — allow 48–72 hrs for particles to settle.","Lime precipitation: raise pH to 11.5 to precipitate cadmium hydroxide — filter and dispose of sludge as hazardous waste.","Slow sand filtration: build a layered sand/gravel filter 1–1.5m deep to reduce turbidity and adsorb cadmium.","Biochar amendment: add wood-derived biochar to creek-bed sediment to immobilise cadmium and reduce bioavailability."],links:[{l:"Cadmium in drinking water (WHO)",u:"https://www.who.int/docs/default-source/wash-documents/wash-chemicals/cadmium.pdf"},{l:"Turbidity and water safety — CDC",u:"https://www.cdc.gov/healthywater/drinking/public/turbidity.html"},{l:"NESREA Nigeria",u:"https://nesrea.gov.ng"}]},
+  "Isale-Eko Drain":{contams:"Lead · Faecal coliform · pH 4.1",immediate:["Issue immediate public health notice — do not drink, cook with or bathe in this water.","Contact Lagos State Ministry of Health to test residents for lead poisoning, especially children.","Add 50g/m³ calcium hypochlorite to disinfect and kill coliforms — retest after 24 hours.","Report sewage ingress point to Lagos Water Corporation."],remediation:["Lime neutralisation: add slaked lime to raise pH from 4.1 toward safe range 6.5–8.5, precipitating lead simultaneously.","Chlorination station: install continuous low-dose chlorination at the drain outflow to control faecal bacteria.","Bioremediation: introduce lead-tolerant Bacillus subtilis strains with organic amendments to immobilise lead in sediment.","Sewer lining: locate and seal the sewage breach with cement-mortar or CIPP lining."],links:[{l:"Lead exposure and children — UNICEF",u:"https://www.unicef.org/reports/toxic-truth"},{l:"Low-cost water treatment for communities (CAWST)",u:"https://www.cawst.org/resources/publications"},{l:"Lagos Water Corporation",u:"https://www.lagoswater.org"}]},
+  "Gbagada Lagoon":{contams:"Elevated nitrates · Turbidity 85NTU",immediate:["Advise residents not to use this water for drinking until nitrates are below 50mg/L.","Identify upstream agricultural or sewage inputs contributing to nitrate loading."],remediation:["Riparian buffer: plant a 10–20m grass and shrub buffer along the lagoon edge to intercept nitrate runoff.","Constructed wetland cells: route inflow through gravel-reed wetland — denitrifying bacteria convert nitrates to harmless nitrogen gas.","Ion exchange resins: install nitrate-selective resin columns at community water points."],links:[{l:"Nitrates in water — WHO",u:"https://www.who.int/docs/default-source/wash-documents/wash-chemicals/nitratesfactsheet.pdf"},{l:"Riparian buffer planting (NRCS)",u:"https://www.nrcs.usda.gov/conservation-basics/conservation-by-state/riparian-areas"}]},
+  "Ikeja Canal":{contams:"Elevated COD · Phosphates",immediate:["Identify and notify industries discharging into this canal.","Avoid fishing or food-chain activities until levels normalise."],remediation:["Ferric chloride dosing: precipitates phosphates as insoluble ferric phosphate — remove settled sludge.","Aerobic biofilm reactors: install low-cost aerated gravel beds to biologically oxidise COD within 3–5 days.","Algae bioremediation: cultivate Chlorella in surface raceways — they consume phosphates and produce harvestable biomass."],links:[{l:"Phosphorus removal in wastewater (EPA)",u:"https://www.epa.gov/nutrient-policy-data/phosphorus-control"},{l:"Industrial wastewater standards Nigeria (NESREA)",u:"https://nesrea.gov.ng/regulations/"}]},
+  "Oshodi Stream":{contams:"Microplastics · pH 6.5",immediate:["Organise community cleanup to remove visible plastic waste from stream banks.","Advise residents to avoid using this stream for any domestic purpose."],remediation:["Sequential mesh filters: install 5mm → 1mm → 100μm stainless mesh screens at the stream outlet to capture micro-plastics.","Magnetic extraction: use neodymium magnets on floating booms to capture magnetic microplastics from tyre dust.","Bioremediation: introduce Ideonella sakaiensis bacterial consortium documented to degrade PET microplastics over 30–60 days.","Source control: audit and close illegal dumpsites feeding the stream — the most cost-effective long-term solution."],links:[{l:"Microplastics in freshwater (UNEP)",u:"https://www.unep.org/resources/report/plastic-planet-how-tiny-plastic-particles-are-polluting-our-soil"},{l:"Plastic-degrading microbes — Nature",u:"https://www.nature.com/articles/nature17427"},{l:"Community plastic clean-up toolkit (WWF)",u:"https://www.worldwildlife.org/pages/no-plastic-in-nature"}]},
+};
 
-const MONITORED = [
-  {name:'Festac Town Canal',lga:'Amuwo-Odofin',status:'active',date:'2026-05-10'},
-  {name:'Ijora-Badia Creek',lga:'Ijora',status:'active',date:'2026-05-18'},
-  {name:'Mushin Market Drain',lga:'Mushin',status:'pending',date:'2026-05-26'},
+let ALL_ROWS = [];
+let LATEST = {};
+let currentSite = null;
+let histRange = 30;
+let monitoredAreas = [
+  {name:"Festac Town Canal",lga:"Amuwo-Odofin",status:"active",date:"2026-05-10"},
+  {name:"Ijora-Badia Creek",lga:"Ijora",status:"active",date:"2026-05-18"},
+  {name:"Mushin Market Drain",lga:"Mushin",status:"pending",date:"2026-05-26"},
 ];
 
-function showTab(id, el) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('panel-' + id).classList.add('active');
-  el.classList.add('active');
-}
-
 function sevColor(s){return s==='CRITICAL'?'#ff4444':s==='WARNING'?'#ffaa00':'#00d4aa'}
-function sevBadge(s){return s==='CRITICAL'?'bd':s==='WARNING'?'bw':'bo'}
+function sevClass(s){return s==='CRITICAL'?'bd':s==='WARNING'?'bw':'bo'}
 
-function selectSite(idx){
-  currentSite = idx;
-  const s = SITES[idx];
-  document.getElementById('site-detail').style.display='block';
-  document.getElementById('sd-name').textContent = s.name;
-  document.getElementById('sd-type').textContent = s.type;
-  document.getElementById('sd-readings').textContent = s.readings;
-  const b = document.getElementById('sd-badge');
-  b.textContent = s.sev; b.className = 'badge ' + sevBadge(s.sev);
-  const rb = document.getElementById('sd-rem-btn');
-  rb.style.display = (s.sev==='CRITICAL'||s.sev==='WARNING') ? 'inline-block' : 'none';
+// Parse TSV
+function parseTSV(text) {
+  const lines = text.trim().split("\n");
+  const headers = lines[0].split("\t").map(h=>h.trim().toLowerCase());
+  return lines.slice(1).map(line => {
+    const cols = line.split("\t");
+    const obj = {};
+    headers.forEach((h,i) => obj[h] = (cols[i]||"").trim());
+    return obj;
+  }).filter(r => r.date && r.site);
 }
 
-function openRemediation(idx){
-  if(idx===null||!REM_DATA[idx]){alert('No remediation data for this site.');return;}
-  prevTab = document.querySelector('.tab.active')?.getAttribute('data-id')||'dashboard';
-  const d = REM_DATA[idx];
-  document.getElementById('rem-title').textContent = d.title + ' — Remediation Guide';
-  document.getElementById('rem-sub').textContent = 'Detected: ' + d.contams;
-  const sev = SITES[idx].sev;
-  document.getElementById('rem-badges').innerHTML = `<span class="badge ${sevBadge(sev)}" style="font-size:11px;padding:3px 10px">${sev}</span><span style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-left:8px">${DATES[idx] || ''}</span>`;
-  
-  let immHtml = d.immediate.map((s,i)=>`<div class="step"><span class="step-num">${i+1}</span><span class="step-text">${s}</span></div>`).join('');
-  let remHtml = d.remediation.map((s,i)=>`<div class="step"><span class="step-num step-num-w">${i+1}</span><span class="step-text">${s}</span></div>`).join('');
-  
-  document.getElementById('rem-grid').innerHTML = `
-    <div class="rem-card"><div class="rem-card-title">⚠ Immediate actions</div>${immHtml}</div>
-    <div class="rem-card"><div class="rem-card-title">🔬 Remediation & treatment</div>${remHtml}</div>`;
-  
-  document.getElementById('rem-links').innerHTML = d.links.map(l=>`
-    <div class="link-item">
-      <i class="ti ti-external-link link-icon" aria-hidden="true"></i>
-      <a href="${l.url}" target="_blank">${l.label}</a>
-    </div>`).join('');
-  
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('panel-remediation').classList.add('active');
+// Fetch and bootstrap everything
+async function loadData() {
+  try {
+    const resp = await fetch(TSV_URL);
+    const text = await resp.text();
+    ALL_ROWS = parseTSV(text);
+
+    // Build LATEST: most recent row per site
+    const byDate = ALL_ROWS.slice().sort((a,b) => b.date.localeCompare(a.date));
+    LATEST = {};
+    byDate.forEach(r => { if (!LATEST[r.site]) LATEST[r.site] = r; });
+
+    renderDashboard();
+    renderHistoryTab();
+    renderReportsTable(ALL_ROWS);
+
+    // Uptime
+    const start = new Date("2026-05-01");
+    const days = Math.floor((new Date() - start) / 86400000);
+    document.getElementById("uptime-badge").textContent = "↑ " + days + " days online";
+
+    document.getElementById("last-updated").textContent =
+      "Updated: " + new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+
+  } catch(e) {
+    document.getElementById("dash-loading").innerHTML =
+      '<div style="color:var(--warn);font-family:var(--mono);font-size:12px">⚠ Could not load live data. Please check your sheet is published.</div>';
+    console.error(e);
+  }
 }
 
-function closeRemediation(){
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.getElementById('panel-reports').classList.add('active');
-  document.querySelectorAll('.tab')[1].classList.add('active');
+function renderDashboard() {
+  const latest = Object.values(LATEST);
+  const ok = latest.filter(r=>r.severity==="OK").length;
+  const warn = latest.filter(r=>r.severity==="WARNING").length;
+  const crit = latest.filter(r=>r.severity==="CRITICAL").length;
+
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-warn").textContent = warn;
+  document.getElementById("s-crit").textContent = crit;
+  document.getElementById("s-total").textContent = ALL_ROWS.length.toLocaleString();
+
+  const dates = ALL_ROWS.map(r=>r.date).sort();
+  if(dates.length){
+    document.getElementById("s-date-range").textContent =
+      dates[0] + " → " + dates[dates.length-1];
+  }
+
+  renderMap(latest);
+  renderRecentAlerts(latest);
+  renderSensorBars(latest);
+  renderDonut(ok, warn, crit);
+
+  document.getElementById("dash-loading").style.display = "none";
+  document.getElementById("dash-content").style.display = "block";
 }
 
-function renderRecent(){
-  const sorted = [...SITES].sort((a,b)=>{const o={OK:0,WARNING:1,CRITICAL:2};return o[a.sev]-o[b.sev];});
-  document.getElementById('recent-list').innerHTML = sorted.slice(0,7).map((r,i)=>`
-    <div class="r-item" onclick="openRemediation(${SITES.indexOf(r)})">
-      <span class="r-dot" style="background:${sevColor(r.sev)}"></span>
-      <div class="r-body"><div class="r-title">${r.name}</div><div class="r-meta">${DATES[SITES.indexOf(r)]||''} · ${r.type}</div></div>
-      <span class="badge ${sevBadge(r.sev)}">${r.sev}</span>
-    </div>`).join('');
+function renderMap(latest) {
+  const ns = "http://www.w3.org/2000/svg";
+  const g = document.getElementById("map-markers");
+  g.innerHTML = "";
+
+  latest.sort((a,b)=>{const o={OK:0,WARNING:1,CRITICAL:2};return o[a.severity]-o[b.severity];})
+  .forEach((r, idx) => {
+    const coords = SITE_COORDS[r.site];
+    if (!coords) return;
+    const col = sevColor(r.severity);
+    const isCrit = r.severity==="CRITICAL";
+    const r1 = isCrit ? 13 : r.severity==="WARNING" ? 10 : 8;
+
+    const grp = document.createElementNS(ns,"g");
+    grp.style.cursor = "pointer";
+    grp.onclick = () => selectSite(r);
+
+    const bg = document.createElementNS(ns,"circle");
+    bg.setAttribute("cx",coords.cx); bg.setAttribute("cy",coords.cy);
+    bg.setAttribute("r",r1); bg.setAttribute("fill",col+"30");
+    bg.setAttribute("stroke",col); bg.setAttribute("stroke-width","1.5");
+    grp.appendChild(bg);
+
+    const dot = document.createElementNS(ns,"circle");
+    dot.setAttribute("cx",coords.cx); dot.setAttribute("cy",coords.cy);
+    dot.setAttribute("r", isCrit?6:r.severity==="WARNING"?5:4);
+    dot.setAttribute("fill",col);
+    grp.appendChild(dot);
+
+    if(isCrit){
+      const pulse = document.createElementNS(ns,"circle");
+      pulse.setAttribute("cx",coords.cx); pulse.setAttribute("cy",coords.cy);
+      pulse.setAttribute("r",r1); pulse.setAttribute("fill","none");
+      pulse.setAttribute("stroke",col); pulse.setAttribute("stroke-width","1");
+      pulse.setAttribute("opacity",".4");
+      pulse.innerHTML = `<animate attributeName="r" values="${r1};${r1+8};${r1}" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values=".4;0;.4" dur="2s" repeatCount="indefinite"/>`;
+      grp.appendChild(pulse);
+    }
+    g.appendChild(grp);
+  });
 }
 
-function renderTable(data){
-  const rows = [...data].sort((a,b)=>{const o={OK:0,WARNING:1,CRITICAL:2};return o[a.sev]-o[b.sev];});
-  document.getElementById('reports-tbody').innerHTML = rows.map((r,i)=>{
-    const hasRem = r.sev==='CRITICAL'||r.sev==='WARNING';
-    const origIdx = SITES.indexOf(r);
-    return `<tr onclick="${hasRem?'openRemediation('+origIdx+')':''}">
-      <td style="font-family:var(--mono);font-size:10px;color:var(--muted)">${DATES[origIdx]||''}</td>
-      <td style="font-weight:500;font-size:12px">${r.name}</td>
-      <td style="font-size:11px;color:var(--muted)">${r.type}</td>
-      <td><span class="badge ${sevBadge(r.sev)}">${r.sev}</span></td>
-      <td style="font-size:10px;font-family:var(--mono);color:var(--muted)">${r.readings}</td>
-      <td>${hasRem?'<span style="font-size:10px;color:var(--accent2);font-family:var(--mono);cursor:pointer">guide →</span>':''}</td>
-    </tr>`;}).join('');
+function selectSite(r) {
+  currentSite = r.site;
+  document.getElementById("site-detail").style.display = "block";
+  document.getElementById("sd-name").textContent = r.site;
+  document.getElementById("sd-readings").textContent =
+    "pH " + r.ph + " · Turbidity " + r.turbidity + " NTU · Lead " + r.lead + "mg/L · Cd " + r.cadmium + "mg/L";
+  const b = document.getElementById("sd-badge");
+  b.textContent = r.severity; b.className = "badge " + sevClass(r.severity);
+  const rb = document.getElementById("sd-rem-btn");
+  rb.style.display = (r.severity==="CRITICAL"||r.severity==="WARNING") ? "inline-block" : "none";
 }
 
-function filterTable(){
-  const q = document.getElementById('search-input').value.toLowerCase();
-  const sev = document.getElementById('filter-sev').value;
-  renderTable(SITES.filter(r=>(!q||r.name.toLowerCase().includes(q)||r.type.toLowerCase().includes(q))&&(!sev||r.sev===sev)));
+function renderRecentAlerts(latest) {
+  const sorted = [...latest].sort((a,b)=>{const o={OK:0,WARNING:1,CRITICAL:2};return o[b.severity]-o[a.severity];});
+  document.getElementById("recent-list").innerHTML = sorted.map(r=>`
+    <div class="r-item" onclick='openRemediation("${r.site}")'>
+      <span class="r-dot" style="background:${sevColor(r.severity)}"></span>
+      <div class="r-body"><div class="r-title">${r.site}</div><div class="r-meta">${r.date} · pH ${r.ph}</div></div>
+      <span class="badge ${sevClass(r.severity)}">${r.severity}</span>
+    </div>`).join("");
 }
 
-function renderSensors(){
-  const bars=[
-    {name:'pH (Apapa)',val:5.2,max:14,color:'#ff4444',display:'5.2'},
-    {name:'Lead mg/L',val:0.12,max:.2,color:'#ff4444',display:'0.12'},
-    {name:'Turbidity',val:320,max:500,color:'#ffaa00',display:'320 NTU'},
-    {name:'Cadmium',val:0.006,max:.01,color:'#ffaa00',display:'0.006mg/L'},
-    {name:'pH (Lekki)',val:7.1,max:14,color:'#00d4aa',display:'7.1'},
-  ];
-  document.getElementById('sensor-bars').innerHTML=bars.map(s=>`
-    <div class="sbar-row">
-      <span class="sbar-name">${s.name}</span>
-      <div class="sbar-wrap"><div class="sbar-fill" style="width:${(s.val/s.max*100).toFixed(1)}%;background:${s.color}"></div></div>
-      <span class="sbar-val" style="color:${s.color}">${s.display}</span>
-    </div>`).join('');
+function renderSensorBars(latest) {
+  const sorted = [...latest].sort((a,b)=>{const o={OK:0,WARNING:1,CRITICAL:2};return o[b.severity]-o[a.severity];}).slice(0,5);
+  document.getElementById("sensor-bars").innerHTML = sorted.map(r => {
+    const phPct = (parseFloat(r.ph)/14*100).toFixed(1);
+    return `<div class="sbar-row">
+      <span class="sbar-name">${r.site.split(" ")[0]}</span>
+      <div class="sbar-wrap"><div class="sbar-fill" style="width:${phPct}%;background:${sevColor(r.severity)}"></div></div>
+      <span class="sbar-val" style="color:${sevColor(r.severity)}">pH ${r.ph}</span>
+    </div>`;}).join("");
 }
 
-function renderDonut(){
-  const c=document.getElementById('donut');
-  const ctx=c.getContext('2d');
-  const data=[{l:'Heavy metals',v:35,c:'#ff4444'},{l:'Wastewater',v:28,c:'#ff8800'},{l:'Turbidity',v:20,c:'#ffaa00'},{l:'Runoff',v:12,c:'#0088ff'},{l:'Plastics',v:5,c:'#00d4aa'}];
-  const total=data.reduce((a,b)=>a+b.v,0);
+function renderDonut(ok, warn, crit) {
+  const c = document.getElementById("donut");
+  const ctx = c.getContext("2d");
+  const data = [{l:"Safe",v:ok,c:"#00d4aa"},{l:"Warning",v:warn,c:"#ffaa00"},{l:"Critical",v:crit,c:"#ff4444"}].filter(d=>d.v>0);
+  const total = data.reduce((a,b)=>a+b.v,0);
+  if(!total) return;
   const cx=78,cy=88,r=65,inn=38;
   let angle=-Math.PI/2;
   data.forEach(d=>{
     const sl=(d.v/total)*Math.PI*2;
-    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sl);ctx.closePath();ctx.fillStyle=d.c;ctx.fill();
-    angle+=sl;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+sl);ctx.closePath();
+    ctx.fillStyle=d.c;ctx.fill();angle+=sl;
   });
-  ctx.beginPath();ctx.arc(cx,cy,inn,0,Math.PI*2);ctx.fillStyle='#111827';ctx.fill();
-  ctx.fillStyle='#e8f0fe';ctx.font='700 15px Space Mono';ctx.textAlign='center';ctx.fillText('23',cx,cy+4);
-  ctx.font='400 8px Space Mono';ctx.fillStyle='#8899bb';ctx.fillText('REPORTS',cx,cy+15);
-  document.getElementById('donut-leg').innerHTML=data.map(d=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:7px"><span style="width:9px;height:9px;background:${d.c};border-radius:2px;flex-shrink:0"></span><span style="color:var(--muted)">${d.l}</span><span style="color:var(--text);margin-left:auto;padding-left:6px">${d.v}%</span></div>`).join('');
+  ctx.beginPath();ctx.arc(cx,cy,inn,0,Math.PI*2);ctx.fillStyle="#111827";ctx.fill();
+  ctx.fillStyle="#e8f0fe";ctx.font="700 15px Space Mono";ctx.textAlign="center";ctx.fillText(total,cx,cy+4);
+  ctx.font="400 8px Space Mono";ctx.fillStyle="#8899bb";ctx.fillText("SITES",cx,cy+15);
+  document.getElementById("donut-leg").innerHTML=data.map(d=>`
+    <div style="display:flex;align-items:center;gap:5px;margin-bottom:7px">
+      <span style="width:9px;height:9px;background:${d.c};border-radius:2px;flex-shrink:0"></span>
+      <span style="color:var(--muted)">${d.l}</span>
+      <span style="color:var(--text);margin-left:auto;padding-left:6px">${d.v}</span>
+    </div>`).join("");
 }
+
+// HISTORY TAB
+function renderHistoryTab() {
+  const sites = [...new Set(ALL_ROWS.map(r=>r.site))].sort();
+  const sel = document.getElementById("hist-site-sel");
+  sel.innerHTML = sites.map(s=>`<option value="${s}">${s}</option>`).join("");
+
+  document.getElementById("hist-count").textContent = ALL_ROWS.length.toLocaleString() + " total readings";
+
+  // full table (newest first)
+  const sorted = ALL_ROWS.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById("hist-tbody").innerHTML = sorted.map(r=>`
+    <tr>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--muted)">${r.date}</td>
+      <td style="font-weight:500">${r.site}</td>
+      <td style="font-family:var(--mono)">${r.ph}</td>
+      <td style="font-family:var(--mono)">${r.turbidity}</td>
+      <td style="font-family:var(--mono)">${r.lead}</td>
+      <td style="font-family:var(--mono)">${r.cadmium}</td>
+      <td><span class="badge ${sevClass(r.severity)}">${r.severity}</span></td>
+    </tr>`).join("");
+
+  document.getElementById("hist-loading").style.display="none";
+  document.getElementById("hist-content").style.display="block";
+  renderHistoryChart();
+}
+
+function setRange(days, el) {
+  histRange = days;
+  document.querySelectorAll(".hist-btn").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");
+  renderHistoryChart();
+}
+
+function renderHistoryChart() {
+  const siteName = document.getElementById("hist-site-sel").value;
+  const metric   = document.getElementById("hist-metric-sel").value;
+  let rows = ALL_ROWS.filter(r=>r.site===siteName).sort((a,b)=>a.date.localeCompare(b.date));
+
+  if(histRange > 0) {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - histRange);
+    const cutStr = cutoff.toISOString().split("T")[0];
+    rows = rows.filter(r=>r.date >= cutStr);
+  }
+
+  const canvas = document.getElementById("hist-canvas");
+  const W = canvas.parentElement.offsetWidth || 700;
+  canvas.width = W;
+  const H = 200;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,W,H);
+
+  if(!rows.length){
+    ctx.fillStyle="#8899bb";ctx.font="12px Space Mono";ctx.textAlign="center";
+    ctx.fillText("No data for this selection",W/2,H/2);
+    return;
+  }
+
+  const vals = rows.map(r=>parseFloat(r[metric])||0);
+  const minV = Math.min(...vals)*0.95;
+  const maxV = Math.max(...vals)*1.05 || 1;
+  const pad = {l:50,r:20,t:20,b:40};
+  const cW = W-pad.l-pad.r, cH = H-pad.t-pad.b;
+
+  // grid lines
+  ctx.strokeStyle="#1e3050";ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+cH*(i/4);
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cW,y);ctx.stroke();
+    const val=(maxV-minV)*(1-i/4)+minV;
+    ctx.fillStyle="#8899bb";ctx.font="9px Space Mono";ctx.textAlign="right";
+    ctx.fillText(val.toFixed(metric==="ph"?1:metric==="turbidity"?0:4),pad.l-4,y+3);
+  }
+
+  // x labels (show ~6 evenly)
+  const step = Math.max(1,Math.floor(rows.length/6));
+  rows.forEach((r,i)=>{
+    if(i%step!==0&&i!==rows.length-1)return;
+    const x=pad.l+(i/(rows.length-1||1))*cW;
+    ctx.fillStyle="#8899bb";ctx.font="8px Space Mono";ctx.textAlign="center";
+    ctx.fillText(r.date.slice(5),x,H-pad.b+14);
+  });
+
+  // line
+  ctx.beginPath();
+  rows.forEach((r,i)=>{
+    const x=pad.l+(i/(rows.length-1||1))*cW;
+    const y=pad.t+cH*(1-(parseFloat(r[metric])||0-minV)/(maxV-minV));
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle="#00d4aa";ctx.lineWidth=2;ctx.stroke();
+
+  // fill
+  ctx.lineTo(pad.l+cW,pad.t+cH);ctx.lineTo(pad.l,pad.t+cH);ctx.closePath();
+  ctx.fillStyle="#00d4aa18";ctx.fill();
+
+  // dots for critical threshold
+  rows.forEach((r,i)=>{
+    const v=parseFloat(r[metric])||0;
+    const sev=r.severity;
+    if(sev==="CRITICAL"||sev==="WARNING"){
+      const x=pad.l+(i/(rows.length-1||1))*cW;
+      const y=pad.t+cH*(1-(v-minV)/(maxV-minV));
+      ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);
+      ctx.fillStyle=sevColor(sev);ctx.fill();
+    }
+  });
+}
+
+// ALL REPORTS TABLE
+function renderReportsTable(data) {
+  const sorted = [...data].sort((a,b)=>{
+    const o={OK:0,WARNING:1,CRITICAL:2};
+    if(o[a.severity]!==o[b.severity]) return o[a.severity]-o[b.severity];
+    return b.date.localeCompare(a.date);
+  });
+  document.getElementById("reports-tbody").innerHTML = sorted.map(r=>{
+    const hasRem = r.severity==="CRITICAL"||r.severity==="WARNING";
+    return `<tr onclick="${hasRem?'openRemediation("'+r.site+'")':''}">
+      <td style="font-family:var(--mono);font-size:10px;color:var(--muted)">${r.date}</td>
+      <td style="font-weight:500">${r.site}</td>
+      <td style="font-family:var(--mono)">${r.ph}</td>
+      <td style="font-family:var(--mono)">${r.turbidity}</td>
+      <td style="font-family:var(--mono)">${r.lead}</td>
+      <td><span class="badge ${sevClass(r.severity)}">${r.severity}</span></td>
+      <td>${hasRem?'<span style="font-size:10px;color:var(--accent2);font-family:var(--mono);cursor:pointer">guide →</span>':''}</td>
+    </tr>`;}).join("");
+}
+
+function filterTable(){
+  const q=document.getElementById("search-input").value.toLowerCase();
+  const sev=document.getElementById("filter-sev").value;
+  renderReportsTable(ALL_ROWS.filter(r=>
+    (!q||r.site.toLowerCase().includes(q))&&(!sev||r.severity===sev)));
+}
+
+// REMEDIATION
+function openRemediation(siteName) {
+  const d = REM_DATA[siteName];
+  if(!d){return;}
+  document.getElementById("rem-title").textContent = siteName + " — Remediation Guide";
+  document.getElementById("rem-sub").textContent = "Detected: " + d.contams;
+  const latest = LATEST[siteName];
+  const sev = latest ? latest.severity : "WARNING";
+  document.getElementById("rem-badges").innerHTML =
+    `<span class="badge ${sevClass(sev)}" style="font-size:11px;padding:3px 10px">${sev}</span>
+     <span style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-left:8px">Latest: ${latest?latest.date:''}</span>`;
+  document.getElementById("rem-grid").innerHTML = `
+    <div class="rem-card"><div class="rem-card-title">⚠ Immediate actions</div>
+      ${d.immediate.map((s,i)=>`<div class="step"><span class="step-num">${i+1}</span><span class="step-text">${s}</span></div>`).join("")}
+    </div>
+    <div class="rem-card"><div class="rem-card-title">🔬 Remediation & treatment</div>
+      ${d.remediation.map((s,i)=>`<div class="step"><span class="step-num step-num-w">${i+1}</span><span class="step-text">${s}</span></div>`).join("")}
+    </div>`;
+  document.getElementById("rem-links").innerHTML = d.links.map(l=>`
+    <div class="link-item">
+      <a href="${l.u}" target="_blank">${l.l}</a>
+    </div>`).join("");
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById("panel-remediation").classList.add("active");
+}
+
+function closeRemediation(){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("panel-reports").classList.add("active");
+  document.querySelectorAll(".tab")[2].classList.add("active");
+}
+
+// TABS
+function showTab(id, el) {
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("panel-"+id).classList.add("active");
+  el.classList.add("active");
+  if(id==="history") setTimeout(renderHistoryChart,50);
+}
+
+// MONITORING REQUEST
+function toggleChk(el){el.classList.toggle("on")}
 
 function renderAreaList(){
-  document.getElementById('area-list-items').innerHTML=MONITORED.map(a=>`
+  document.getElementById("area-list-items").innerHTML = monitoredAreas.map(a=>`
     <div class="area-item">
-      <i class="ti ti-map-pin" style="font-size:15px;color:var(--muted)" aria-hidden="true"></i>
       <span style="flex:1;font-weight:500">${a.name}</span>
       <span style="color:var(--muted);font-size:11px;font-family:var(--mono);margin-right:10px">${a.lga} · ${a.date}</span>
-      <span class="area-status ${a.status==='active'?'as-active':'as-pending'}">${a.status.toUpperCase()}</span>
-    </div>`).join('');
+      <span class="${a.status==='active'?'as-active':'as-pending'}">${a.status.toUpperCase()}</span>
+    </div>`).join("");
 }
-
-function toggleChk(el){el.classList.toggle('on')}
 
 function submitRequest(){
-  const name=document.getElementById('rq-name').value;
-  const loc=document.getElementById('rq-loc').value;
-  const urg=document.getElementById('rq-urgency').value;
-  if(!name||!loc||!urg){alert('Please fill in Name, Location, and Urgency.');return;}
-  const lga=document.getElementById('rq-lga').value||'Lagos';
-  const today=new Date().toISOString().split('T')[0];
-  MONITORED.push({name:loc,lga:lga,status:'pending',date:today});
+  const name=document.getElementById("rq-name").value;
+  const loc=document.getElementById("rq-loc").value;
+  const urg=document.getElementById("rq-urgency").value;
+  if(!name||!loc||!urg){alert("Please fill in Name, Location, and Urgency.");return;}
+  const lga=document.getElementById("rq-lga").value||"Lagos";
+  const today=new Date().toISOString().split("T")[0];
+  monitoredAreas.push({name:loc,lga,status:"pending",date:today});
   renderAreaList();
-  document.getElementById('req-success').style.display='block';
-  setTimeout(()=>document.getElementById('req-success').style.display='none',6000);
-  ['rq-name','rq-phone','rq-loc','rq-lga','rq-notes'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('rq-urgency').value='';
-  document.querySelectorAll('.chk-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById("req-success").style.display="block";
+  setTimeout(()=>document.getElementById("req-success").style.display="none",6000);
+  ["rq-name","rq-phone","rq-loc","rq-lga","rq-notes"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("rq-urgency").value="";
+  document.querySelectorAll(".chk-btn").forEach(b=>b.classList.remove("on"));
 }
 
-renderRecent();renderTable(SITES);renderSensors();setTimeout(renderDonut,120);renderAreaList();
+// INIT
+renderAreaList();
+loadData();
+window.addEventListener("resize", ()=>{ if(document.getElementById("panel-history").classList.contains("active")) renderHistoryChart(); });
 </script>
+</body>
+</html>
